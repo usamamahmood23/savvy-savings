@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<!-- Primary meta -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="Track your savings goals, monitor progress, and reach your financial targets.">
+<meta name="theme-color" content="#16A34A" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0C0A09" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="Savvy">
+
+<!-- iOS specific -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Savvy">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="apple-touch-icon" sizes="57x57"   href="icons/icon-57.png">
+<link rel="apple-touch-icon" sizes="60x60"   href="icons/icon-60.png">
+<link rel="apple-touch-icon" sizes="72x72"   href="icons/icon-72.png">
+<link rel="apple-touch-icon" sizes="76x76"   href="icons/icon-76.png">
+<link rel="apple-touch-icon" sizes="114x114" href="icons/icon-114.png">
+<link rel="apple-touch-icon" sizes="120x120" href="icons/icon-120.png">
+<link rel="apple-touch-icon" sizes="144x144" href="icons/icon-144.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="icons/icon-167.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+
+<!-- Windows -->
+<meta name="msapplication-TileImage" content="icons/icon-144.png">
+<meta name="msapplication-TileColor" content="#16A34A">
+<meta name="msapplication-config" content="none">
+
+<!-- Favicons -->
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png">
+<link rel="shortcut icon" href="icons/icon-32.png">
+
+<!-- Fonts + Scripts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+<title>Savvy — Savings Goal Planner</title>
+<style>
+:root {
+  --bg:        #F8F7F5;
+  --bg2:       #F0EEEB;
+  --bg3:       #FFFFFF;
+  --bg4:       #E8E6E2;
+  --text:      #1A1917;
+  --text2:     #57534E;
+  --text3:     #A8A29E;
+  --border:    #E7E5E2;
+  --shadow:    0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --radius:    12px;
+  --radius-sm: 8px;
+  --accent:    #16A34A;
+  --accent-h:  #15803D;
+  --accent-lt: #DCFCE7;
+  --accent-t:  #14532D;
+  --success:   #16A34A;
+  --danger:    #DC2626;
+  --danger-lt: #FEE2E2;
+  --sidebar-w: 256px;
+  --font:      'Inter', sans-serif;
+  --font-d:    'Playfair Display', serif;
+  --safe-top:  env(safe-area-inset-top, 0px);
+  --safe-bot:  env(safe-area-inset-bottom, 0px);
+}
+
+[data-theme="dark"] {
+  --bg:        #0C0A09;
+  --bg2:       #1C1917;
+  --bg3:       #211D1B;
+  --bg4:       #2C2825;
+  --text:      #FAFAF9;
+  --text2:     #D6D3D1;
+  --text3:     #78716C;
+  --border:    #2C2825;
+  --shadow:    0 1px 3px rgba(0,0,0,0.4);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.35);
+  --accent:    #22C55E;
+  --accent-h:  #16A34A;
+  --accent-lt: #052E16;
+  --accent-t:  #4ADE80;
+  --success:   #22C55E;
+  --danger:    #F87171;
+  --danger-lt: #450A0A;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  height: 100%;
+}
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  border-radius: var(--radius-sm); font-family: var(--font);
+  font-size: 13.5px; font-weight: 500; cursor: pointer;
+  border: none; padding: 8px 16px;
+  transition: background 0.15s, opacity 0.15s, border-color 0.15s, color 0.15s;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-h); }
+.btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text2); }
+.btn-ghost:hover { background: var(--bg2); color: var(--text); }
+.btn-danger { background: var(--danger-lt); color: var(--danger); }
+.btn-danger:hover { opacity: 0.85; }
+.btn-sm { padding: 6px 12px; font-size: 12.5px; }
+.btn svg { width: 15px; height: 15px; stroke-width: 2; }
+
+/* Inputs */
+input[type="text"], input[type="number"], input[type="date"], select {
+  width: 100%; padding: 9px 12px; border: 1px solid var(--border);
+  border-radius: var(--radius-sm); background: var(--bg); color: var(--text);
+  font-family: var(--font); font-size: 14px; outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+input:focus, select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(22,163,74,0.1);
+}
+
+/* Cards */
+.card {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+}
+
+/* App layout */
+#app { display: flex; height: 100vh; overflow: hidden; }
+
+.sidebar {
+  width: var(--sidebar-w); flex-shrink: 0;
+  background: var(--bg3); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; overflow-y: auto;
+}
+
+.logo-sec { padding: 22px 18px; border-bottom: 1px solid var(--border); }
+.logo-row { display: flex; align-items: center; gap: 11px; }
+.logo-icon {
+  width: 34px; height: 34px; border-radius: 9px; background: var(--accent);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  color: #fff; font-family: var(--font-d); font-size: 17px; font-weight: 600;
+}
+.logo-name { font-family: var(--font-d); font-size: 17px; font-weight: 600; color: var(--text); line-height: 1.2; }
+.logo-sub { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--text3); }
+
+.nav-sec { padding: 14px 10px; flex: 1; }
+.nav-label {
+  font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px;
+  color: var(--text3); padding: 0 8px; margin-bottom: 6px; margin-top: 14px;
+}
+.nav-label:first-child { margin-top: 0; }
+
+.nav-item {
+  display: flex; align-items: center; gap: 9px; padding: 7px 10px;
+  border-radius: var(--radius-sm); cursor: pointer; color: var(--text2);
+  font-size: 13.5px; border: none; background: none; width: 100%;
+  text-align: left; font-family: var(--font);
+  transition: background 0.15s, color 0.15s; margin-bottom: 2px;
+}
+.nav-item:hover { background: var(--bg2); color: var(--text); }
+.nav-item.active { background: var(--accent-lt); color: var(--accent-t); font-weight: 500; }
+[data-theme="dark"] .nav-item.active { color: var(--accent); }
+.nav-item svg { width: 16px; height: 16px; flex-shrink: 0; stroke-width: 2; }
+.nav-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.nav-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-pct { font-size: 11px; color: var(--text3); font-weight: 500; }
+.nav-item.active .nav-pct { color: inherit; }
+
+.foot-sec { border-top: 1px solid var(--border); padding: 14px 10px; }
+.foot-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text3); padding: 0 8px; margin-bottom: 6px; }
+.foot-sec select { font-size: 13px; margin-bottom: 10px; padding: 7px 10px; }
+.foot-btn {
+  display: flex; align-items: center; gap: 9px; padding: 7px 10px;
+  border-radius: var(--radius-sm); cursor: pointer; color: var(--text2);
+  font-size: 13px; border: none; background: none; width: 100%;
+  text-align: left; font-family: var(--font);
+  transition: background 0.15s, color 0.15s; margin-bottom: 2px;
+}
+.foot-btn:hover { background: var(--bg2); color: var(--text); }
+.foot-btn svg { width: 16px; height: 16px; flex-shrink: 0; stroke-width: 2; }
+
+/* Sidebar backdrop (mobile) */
+.sidebar-backdrop { display: none; }
+
+/* Main */
+.main { flex: 1; overflow-y: auto; background: var(--bg); }
+.topbar {
+  position: sticky; top: 0; min-height: 58px; background: var(--bg);
+  border-bottom: 1px solid var(--border); padding: 0 28px;
+  padding-top: var(--safe-top);
+  display: flex; align-items: center; justify-content: space-between; z-index: 10;
+}
+.topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.topbar-title { font-size: 15px; font-weight: 500; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.topbar-sub { font-size: 12px; color: var(--text3); }
+.topbar-right { display: flex; align-items: center; gap: 8px; }
+.content { padding: 28px; max-width: 1040px; }
+
+.hamburger {
+  display: none; background: none; border: none; cursor: pointer;
+  color: var(--text); padding: 6px; border-radius: 6px; margin-left: -6px;
+  transition: background 0.15s;
+}
+.hamburger:hover { background: var(--bg2); }
+.hamburger svg { width: 22px; height: 22px; stroke-width: 2; display: block; }
+
+/* Quote bar */
+.quote-bar {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius); padding: 16px 20px; margin-bottom: 24px;
+  display: flex; align-items: flex-start; gap: 12px;
+}
+.quote-glyph { color: var(--accent); font-size: 16px; line-height: 1.4; }
+.quote-text { font-family: var(--font-d); font-style: italic; font-size: 13.5px; color: var(--text); }
+.quote-author { font-size: 12px; color: var(--text3); margin-top: 2px; }
+
+/* Stats row */
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 28px; }
+.stat-card { padding: 18px; }
+.stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text3); }
+.stat-value { font-size: 22px; font-weight: 600; color: var(--text); margin-top: 4px; line-height: 1.2; }
+.stat-sub { font-size: 12px; color: var(--text3); margin-top: 3px; }
+.mini-bar { height: 4px; background: var(--bg2); border-radius: 100px; margin-top: 8px; overflow: hidden; }
+.mini-bar-fill { height: 100%; background: var(--accent); border-radius: 100px; }
+
+/* Section header */
+.section-header { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 14px; }
+
+/* Goals grid */
+.goals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: 14px; }
+.goal-card { padding: 22px; cursor: pointer; transition: box-shadow 0.15s, border-color 0.15s; }
+.goal-card:hover { box-shadow: var(--shadow-md); border-color: var(--text3); }
+.goal-card-top { display: flex; align-items: flex-start; justify-content: space-between; }
+.goal-emoji { font-size: 26px; display: block; margin-bottom: 10px; }
+.goal-name { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+.goal-amount-row { display: flex; align-items: baseline; gap: 5px; margin-bottom: 10px; }
+.goal-saved { font-size: 21px; font-weight: 600; color: var(--text); }
+.goal-target { font-size: 12.5px; color: var(--text3); }
+.goal-bar { height: 5px; background: var(--bg2); border-radius: 100px; margin-bottom: 10px; overflow: hidden; }
+.goal-bar-fill { height: 100%; border-radius: 100px; }
+.goal-bottom { display: flex; align-items: center; justify-content: space-between; }
+.goal-bottom-pct { font-size: 12px; color: var(--text3); }
+.badge { padding: 2px 8px; border-radius: 100px; font-size: 11px; font-weight: 500; }
+.badge-reached { background: #D1FAE5; color: #065F46; }
+[data-theme="dark"] .badge-reached { background: #052E16; color: #4ADE80; }
+.badge-days { color: var(--text3); }
+.badge-overdue { background: var(--danger-lt); color: var(--danger); }
+
+.add-goal-card {
+  border: 2px dashed var(--border); background: var(--bg2);
+  border-radius: var(--radius); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; min-height: 185px;
+  color: var(--text3); cursor: pointer; padding: 22px; text-align: center;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+.add-goal-card:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-lt); }
+.add-goal-plus { font-size: 26px; line-height: 1; margin-bottom: 8px; }
+.add-goal-title { font-size: 13.5px; font-weight: 500; margin-bottom: 2px; }
+.add-goal-sub { font-size: 12px; }
+
+/* Empty state */
+.empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 64px 20px; text-align: center; }
+.empty-emoji { font-size: 44px; margin-bottom: 14px; }
+.empty-title { font-size: 17px; font-weight: 500; color: var(--text2); margin-bottom: 6px; }
+.empty-desc { font-size: 13.5px; color: var(--text3); max-width: 280px; margin-bottom: 20px; }
+
+/* Detail */
+.detail-header { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+.detail-emoji-box {
+  width: 54px; height: 54px; border-radius: 14px; display: flex;
+  align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0;
+}
+.detail-title { font-family: var(--font-d); font-size: 23px; font-weight: 600; color: var(--text); line-height: 1.2; }
+.detail-sub { font-size: 12.5px; color: var(--text3); margin-top: 2px; }
+
+.detail-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 18px; margin-bottom: 18px; }
+.ring-card { padding: 28px 20px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.ring-wrap { position: relative; display: inline-flex; }
+.ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ring-pct { font-size: 30px; font-weight: 600; color: var(--text); line-height: 1; }
+.ring-pct-label { font-size: 12px; color: var(--text3); margin-top: 2px; }
+.ring-amount { text-align: center; }
+.ring-amount-val { font-size: 19px; font-weight: 600; color: var(--text); }
+.ring-amount-target { font-size: 12px; color: var(--text3); }
+.ring-achieved { font-size: 18px; text-align: center; color: var(--text); }
+
+.stats-detail { padding: 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.stat-block-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text3); }
+.stat-block-val { font-size: 19px; font-weight: 600; color: var(--text); margin-top: 3px; line-height: 1.2; }
+.stat-block-sub { font-size: 12px; color: var(--text3); margin-top: 2px; }
+
+.smart-box {
+  background: var(--accent-lt); border: 1px solid rgba(22,163,74,0.25);
+  border-radius: var(--radius); padding: 18px 22px; margin-bottom: 18px;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+}
+.smart-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--accent); font-weight: 600; }
+.smart-val { font-size: 18px; font-weight: 600; color: var(--text); margin-top: 4px; line-height: 1.2; }
+.smart-val-sm { font-size: 15px; }
+.smart-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+.milestones { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.milestone {
+  padding: 5px 12px; border-radius: 100px; font-size: 11.5px; font-weight: 500;
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.milestone-off { background: var(--bg2); color: var(--text3); border: 1px solid var(--border); }
+.milestone-on { background: var(--accent-lt); color: var(--accent); border: 1px solid rgba(22,163,74,0.3); }
+
+.chart-card { padding: 22px; margin-bottom: 18px; }
+.chart-title { font-size: 13.5px; font-weight: 500; color: var(--text); margin-bottom: 14px; }
+.chart-wrap { position: relative; }
+
+.history-card { margin-bottom: 14px; overflow: hidden; }
+.history-head { padding: 18px 22px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.history-head-title { font-size: 14px; font-weight: 500; color: var(--text); }
+.history-head-sub { font-size: 12px; color: var(--text3); }
+.history-empty { padding: 32px 22px; text-align: center; color: var(--text3); font-size: 13.5px; }
+.dep-row {
+  display: grid; grid-template-columns: 1fr auto auto; align-items: center;
+  padding: 12px 22px; border-bottom: 1px solid var(--border); gap: 14px;
+  transition: background 0.15s;
+}
+.dep-row:last-child { border-bottom: none; }
+.dep-row:hover { background: var(--bg2); }
+.dep-note { font-size: 13.5px; color: var(--text); }
+.dep-date { font-size: 11.5px; color: var(--text3); margin-top: 2px; }
+.dep-amount { color: var(--success); font-size: 14px; font-weight: 500; white-space: nowrap; }
+.dep-actions { display: flex; gap: 4px; opacity: 0; transition: opacity 0.15s; }
+.dep-row:hover .dep-actions { opacity: 1; }
+@media (hover: none) {
+  .dep-actions { opacity: 1; }
+}
+.icon-btn {
+  width: 27px; height: 27px; background: none; border: none; border-radius: 6px;
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  color: var(--text2); transition: background 0.15s, color 0.15s;
+}
+.icon-btn:hover { background: var(--bg4); }
+.icon-btn svg { width: 15px; height: 15px; stroke-width: 2; }
+.icon-btn-del:hover { background: var(--danger-lt); color: var(--danger); }
+
+.danger-zone { margin-top: 14px; display: flex; justify-content: flex-end; }
+
+/* Modal */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center; z-index: 100;
+  padding: 16px;
+}
+.modal-panel {
+  background: var(--bg3); border-radius: 16px; padding: 26px; width: 440px;
+  max-width: calc(100vw - 32px); max-height: 90vh; overflow-y: auto;
+  box-shadow: var(--shadow-md);
+}
+.modal-title { font-size: 17px; font-weight: 500; color: var(--text); margin-bottom: 18px; }
+.modal-body-text { font-size: 14px; color: var(--text2); line-height: 1.6; }
+.form-group { margin-bottom: 15px; }
+.form-label { font-size: 12.5px; font-weight: 500; color: var(--text2); display: block; margin-bottom: 5px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 22px; }
+
+.emoji-picker { display: flex; flex-wrap: wrap; gap: 6px; }
+.emoji-opt {
+  width: 34px; height: 34px; border-radius: 8px; background: var(--bg2);
+  font-size: 18px; cursor: pointer; display: inline-flex; align-items: center;
+  justify-content: center; border: 2px solid transparent; transition: background 0.15s, border-color 0.15s;
+}
+.emoji-opt.sel { border: 2px solid var(--accent); background: var(--accent-lt); }
+
+.color-picker { display: flex; flex-wrap: wrap; gap: 10px; }
+.color-opt { width: 26px; height: 26px; border-radius: 50%; cursor: pointer; transition: outline 0.1s; }
+.color-opt.sel { outline: 2px solid var(--text); outline-offset: 2px; }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: calc(24px + var(--safe-bot)); left: 50%; transform: translateX(-50%);
+  background: var(--text); color: var(--bg); padding: 9px 20px;
+  border-radius: 100px; font-size: 13px; font-weight: 500; z-index: 200;
+  white-space: nowrap; pointer-events: none; display: none;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .detail-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  :root { --sidebar-w: 0px; }
+  .sidebar {
+    position: fixed; top: 0; bottom: 0; left: 0; width: 256px;
+    transform: translateX(-100%); transition: transform 0.2s ease; z-index: 50;
+  }
+  body.sidebar-open .sidebar { transform: translateX(0); }
+  .sidebar-backdrop {
+    display: block; position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+    z-index: 40; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  body.sidebar-open .sidebar-backdrop { opacity: 1; pointer-events: auto; }
+  .hamburger { display: inline-flex; align-items: center; }
+  .smart-box { grid-template-columns: 1fr 1fr; }
+  .content { padding: 16px; }
+  .topbar { padding: 0 16px; padding-top: var(--safe-top); }
+  .topbar-right .btn span.btn-label { display: none; }
+}
+
+/* Print */
+.print-header { display: none; }
+@media print {
+  .sidebar, .topbar, button, .install-banner, .sidebar-backdrop,
+  .modal-overlay, .toast, .dep-actions { display: none !important; }
+  #app { display: block; height: auto; }
+  .main { overflow: visible !important; }
+  body { background: white !important; }
+  .card, .smart-box, .quote-bar, .history-card, .chart-card { box-shadow: none !important; border: 1px solid #ddd !important; break-inside: avoid; }
+  .print-header {
+    display: block !important;
+    text-align: center;
+    padding: 20px 0 16px;
+    border-bottom: 2px solid #ddd;
+    margin-bottom: 20px;
+  }
+  .print-header-title {
+    font-size: 24px;
+    font-weight: 600;
+    font-family: 'Playfair Display', serif;
+  }
+  .print-header-date {
+    font-size: 13px;
+    color: #888;
+    margin-top: 4px;
+  }
+}
+</style>
+</head>
+<body>
+<!-- PWA install banner -->
+<div id="install-banner" style="
+  display: none;
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--bg3);
+  border-top: 1px solid var(--border);
+  padding: 14px 20px;
+  padding-bottom: calc(14px + var(--safe-bot));
+  z-index: 150;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 -4px 12px rgba(0,0,0,0.08);
+">
+  <div style="
+    width: 40px; height: 40px; border-radius: 10px;
+    background: var(--accent); display: flex;
+    align-items: center; justify-content: center;
+    color: white; font-size: 20px; font-weight: 600;
+    font-family: var(--font-d); flex-shrink: 0;
+  ">S</div>
+  <div style="flex: 1;">
+    <div style="font-size: 14px; font-weight: 500; color: var(--text);">Install Savvy</div>
+    <div style="font-size: 12px; color: var(--text3); margin-top: 1px;">
+      Add to home screen for quick access
+    </div>
+  </div>
+  <button onclick="window.triggerInstall()" style="
+    background: var(--accent); color: white; border: none;
+    padding: 8px 16px; border-radius: 8px; font-size: 13px;
+    font-weight: 500; cursor: pointer; font-family: var(--font);
+    flex-shrink: 0;
+  ">Install</button>
+  <button onclick="document.getElementById('install-banner').style.display='none'" style="
+    background: none; border: none; color: var(--text3);
+    cursor: pointer; padding: 4px; font-size: 18px; line-height: 1;
+    flex-shrink: 0;
+  ">×</button>
+</div>
+
+<div class="print-header">
+  <div class="print-header-title">Savvy — Savings Goal Planner</div>
+  <div class="print-header-date" id="print-date"></div>
+</div>
+
+<div id="app"></div>
+<div id="modal-root"></div>
+<div id="toast" class="toast"></div>
+
+<script>
+/* ===================== 1. CONSTANTS ===================== */
+const CURRENCIES = [
+  // Major Global
+  { code: 'USD', sym: '$',     name: 'US Dollar'           },
+  { code: 'EUR', sym: '€',     name: 'Euro'                },
+  { code: 'GBP', sym: '£',     name: 'British Pound'       },
+  { code: 'JPY', sym: '¥',     name: 'Japanese Yen'        },
+  { code: 'CHF', sym: 'CHF ',  name: 'Swiss Franc'         },
+  { code: 'CAD', sym: 'C$',    name: 'Canadian Dollar'     },
+  { code: 'AUD', sym: 'A$',    name: 'Australian Dollar'   },
+  { code: 'NZD', sym: 'NZ$',   name: 'New Zealand Dollar'  },
+  // Asia Pacific
+  { code: 'CNY', sym: '¥',     name: 'Chinese Yuan'        },
+  { code: 'HKD', sym: 'HK$',   name: 'Hong Kong Dollar'    },
+  { code: 'SGD', sym: 'S$',    name: 'Singapore Dollar'    },
+  { code: 'KRW', sym: '₩',     name: 'South Korean Won'    },
+  { code: 'INR', sym: '₹',     name: 'Indian Rupee'        },
+  { code: 'MYR', sym: 'RM ',   name: 'Malaysian Ringgit'   },
+  { code: 'IDR', sym: 'Rp ',   name: 'Indonesian Rupiah'   },
+  { code: 'THB', sym: '฿',     name: 'Thai Baht'           },
+  { code: 'PHP', sym: '₱',     name: 'Philippine Peso'     },
+  { code: 'BDT', sym: '৳',     name: 'Bangladeshi Taka'    },
+  { code: 'PKR', sym: 'Rs ',   name: 'Pakistani Rupee'     },
+  { code: 'LKR', sym: 'Rs ',   name: 'Sri Lankan Rupee'    },
+  // Middle East & Africa
+  { code: 'AED', sym: 'AED ',  name: 'UAE Dirham'          },
+  { code: 'SAR', sym: 'SAR ',  name: 'Saudi Riyal'         },
+  { code: 'QAR', sym: 'QR ',   name: 'Qatari Riyal'        },
+  { code: 'KWD', sym: 'KD ',   name: 'Kuwaiti Dinar'       },
+  { code: 'BHD', sym: 'BD ',   name: 'Bahraini Dinar'      },
+  { code: 'TRY', sym: '₺',     name: 'Turkish Lira'        },
+  { code: 'EGP', sym: 'E£',    name: 'Egyptian Pound'      },
+  { code: 'NGN', sym: '₦',     name: 'Nigerian Naira'      },
+  { code: 'ZAR', sym: 'R ',    name: 'South African Rand'  },
+  // Americas
+  { code: 'MXN', sym: 'MX$',   name: 'Mexican Peso'        },
+  { code: 'BRL', sym: 'R$',    name: 'Brazilian Real'      },
+];
+
+const GOAL_COLORS = [
+  '#10B981','#3B82F6','#8B5CF6','#F59E0B','#F43F5E',
+  '#14B8A6','#6366F1','#EC4899','#EF4444','#84CC16'
+];
+
+const GOAL_EMOJIS = [
+  '🎯','💰','✈️','🏠','🚗','💻','📱','🎓',
+  '💍','🛡️','🏖️','🌍','🎉','📈','💪','👶','🎸','🏋️'
+];
+
+const QUOTES = [
+  { t: "Do not save what is left after spending; spend what is left after saving.", a: "Warren Buffett" },
+  { t: "A penny saved is a penny earned.", a: "Benjamin Franklin" },
+  { t: "The habit of saving is itself an education.", a: "T.T. Munger" },
+  { t: "Financial freedom is available to those who learn about it and work for it.", a: "Robert Kiyosaki" },
+  { t: "It's not your salary that makes you rich, it's your spending habits.", a: "Charles A. Jaffe" },
+  { t: "Save money and money will save you.", a: "Jamaican Proverb" },
+  { t: "Every time you borrow money, you're robbing your future self.", a: "Nathan W. Morris" },
+  { t: "A budget is telling your money where to go instead of wondering where it went.", a: "Dave Ramsey" },
+  { t: "Wealth is not about having a lot of money; it's about having a lot of options.", a: "Chris Rock" },
+  { t: "The secret to wealth is simple: find a way to do more for others than anyone else.", a: "Tony Robbins" },
+];
+
+/* ===================== 2. STATE ===================== */
+let STATE = {
+  goals: [],
+  currency: 'USD',
+  theme: 'light',
+  view: 'dashboard',
+  activeGoalId: null,
+  modal: null,
+};
+
+/* ===================== 3. LOCALSTORAGE ===================== */
+const LS_KEY = 'savvy_data';
+
+function sampleData() {
+  const now = new Date();
+  const y = now.getFullYear();
+
+  // Target dates: always in the future
+  const endOfYear  = `${y}-12-31`;
+  const in6Months  = (() => { const dt = new Date(now); dt.setMonth(dt.getMonth() + 6); return dt.toISOString().split('T')[0]; })();
+  const in9Months  = (() => { const dt = new Date(now); dt.setMonth(dt.getMonth() + 9); return dt.toISOString().split('T')[0]; })();
+
+  // Start dates: past months
+  const m1ago = (() => { const dt = new Date(now); dt.setMonth(dt.getMonth() - 4); return dt.toISOString().split('T')[0]; })();
+  const m2ago = (() => { const dt = new Date(now); dt.setMonth(dt.getMonth() - 3); return dt.toISOString().split('T')[0]; })();
+  const m3ago = (() => { const dt = new Date(now); dt.setMonth(dt.getMonth() - 2); return dt.toISOString().split('T')[0]; })();
+
+  // Deposit dates: spread across recent months
+  function daysBack(n) {
+    const dt = new Date(now);
+    dt.setDate(dt.getDate() - n);
+    return dt.toISOString().split('T')[0];
+  }
+
+  return [
+    {
+      id: uid(), name: "Emergency Fund", emoji: "🛡️", color: "#10B981",
+      targetAmount: 10000, startAmount: 500,
+      startDate: m1ago, targetDate: endOfYear,
+      deposits: [
+        { id: uid(), amount: 500, note: "January savings",  date: daysBack(105) },
+        { id: uid(), amount: 500, note: "February savings", date: daysBack(75)  },
+        { id: uid(), amount: 700, note: "Bonus payment",    date: daysBack(55)  },
+        { id: uid(), amount: 500, note: "Monthly savings",  date: daysBack(20)  },
+      ]
+    },
+    {
+      id: uid(), name: "Dream Vacation", emoji: "✈️", color: "#3B82F6",
+      targetAmount: 3000, startAmount: 200,
+      startDate: m2ago, targetDate: in6Months,
+      deposits: [
+        { id: uid(), amount: 300, note: "Monthly contribution", date: daysBack(90) },
+        { id: uid(), amount: 300, note: "Monthly contribution", date: daysBack(60) },
+        { id: uid(), amount: 150, note: "Side hustle",          date: daysBack(30) },
+      ]
+    },
+    {
+      id: uid(), name: "New MacBook Pro", emoji: "💻", color: "#8B5CF6",
+      targetAmount: 2500, startAmount: 0,
+      startDate: m3ago, targetDate: in9Months,
+      deposits: [
+        { id: uid(), amount: 400, note: "Freelance income", date: daysBack(60) },
+        { id: uid(), amount: 400, note: "Freelance income", date: daysBack(25) },
+      ]
+    },
+  ];
+}
+
+function loadState() {
+  let raw = null;
+  try { raw = localStorage.getItem(LS_KEY); } catch (e) {}
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      STATE.goals = Array.isArray(parsed.goals) ? parsed.goals : [];
+      STATE.currency = parsed.currency || 'USD';
+      STATE.theme = parsed.theme || 'light';
+    } catch (e) {
+      STATE.goals = sampleData();
+    }
+  } else {
+    STATE.goals = [];
+    // Do NOT call saveState() here so we can detect
+    // true first visit vs. user who cleared all data
+  }
+  document.documentElement.setAttribute('data-theme', STATE.theme);
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify({
+      goals: STATE.goals,
+      currency: STATE.currency,
+      theme: STATE.theme,
+    }));
+  } catch (e) {}
+}
+
+/* ===================== 4. UTILITIES ===================== */
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).substring(2, 7);
+}
+
+function goalSaved(goal) {
+  const dep = goal.deposits.reduce((s, d) => s + (Number(d.amount) || 0), 0);
+  return dep + (Number(goal.startAmount) || 0);
+}
+
+function goalProgress(goal) {
+  return Math.min(100, Math.round((goalSaved(goal) / goal.targetAmount) * 100));
+}
+
+function goalRemaining(goal) {
+  return Math.max(0, goal.targetAmount - goalSaved(goal));
+}
+
+function daysLeft(targetDate) {
+  if (!targetDate) return 0;
+  const parts = targetDate.split('-');
+  const target = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Math.ceil((target - today) / 86400000);
+}
+
+function isComplete(goal) {
+  return goalSaved(goal) >= goal.targetAmount;
+}
+
+function monthlyNeeded(goal) {
+  if (isComplete(goal)) return 0;
+  const days = daysLeft(goal.targetDate);
+  if (days <= 0) return goalRemaining(goal);
+  return Math.ceil(goalRemaining(goal) / (days / 30));
+}
+
+function weeklyNeeded(goal) {
+  return Math.ceil(monthlyNeeded(goal) / 4.33);
+}
+
+function projectedDate(goal) {
+  if (isComplete(goal)) return "🎉 Achieved!";
+  if (goal.deposits.length < 1) return "Add deposits";
+  const sorted = [...goal.deposits].sort((a, b) => new Date(a.date) - new Date(b.date));
+  const firstDate = new Date(sorted[0].date);
+  const lastDate  = new Date(sorted[sorted.length - 1].date);
+  // Include startAmount contribution in effective total
+  const effectiveTotal = goal.deposits.reduce((s, d) => s + (Number(d.amount) || 0), 0)
+                        + (Number(goal.startAmount) || 0);
+  // Days between first deposit and today (not last deposit) for live rate
+  const today = new Date(); today.setHours(0,0,0,0);
+  const daysSinceStart = Math.max(1, (today - firstDate) / 86400000);
+  const ratePerDay = effectiveTotal / daysSinceStart;
+  if (ratePerDay <= 0) return "N/A";
+  const daysNeeded = goalRemaining(goal) / ratePerDay;
+  if (daysNeeded <= 0) return "🎉 Achieved!";
+  const projDate = new Date(Date.now() + daysNeeded * 86400000);
+  return projDate.toLocaleDateString('en', { month: 'short', year: 'numeric' });
+}
+
+function avgDeposit(goal) {
+  if (!goal.deposits.length) return 0;
+  return goal.deposits.reduce((s, d) => s + (Number(d.amount) || 0), 0) / goal.deposits.length;
+}
+
+function formatCurrency(amount, currencyCode) {
+  const code = currencyCode || STATE.currency;
+  const cur = CURRENCIES.find(c => c.code === code) || CURRENCIES[0];
+  let val = Number(amount) || 0;
+  const noDecimal = ['JPY', 'KRW', 'IDR', 'PKR', 'BDT', 'LKR', 'CLP'];
+  if (noDecimal.includes(code)) val = Math.round(val);
+  return cur.sym + val.toLocaleString('en', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+}
+
+function formatDate(dateStr) {
+  if (!dateStr) return '—';
+  const parts = dateStr.split('-');
+  if (parts.length !== 3) return '—';
+  const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+  return dt.toLocaleDateString('en', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+function todayISO() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function getQuote() {
+  return QUOTES[new Date().getDate() % QUOTES.length];
+}
+
+function esc(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+/* ===================== 5. PROGRESS RING ===================== */
+function progressRing(pct, color, size, strokeWidth) {
+  const r = (size - strokeWidth * 2) / 2;
+  const circumference = 2 * Math.PI * r;
+  const offset = circumference - (pct / 100) * circumference;
+  const c = size / 2;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="transform:rotate(-90deg)">
+    <circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="var(--border)" stroke-width="${strokeWidth}"/>
+    <circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${color}" stroke-width="${strokeWidth}"
+      stroke-dasharray="${circumference} ${circumference}" stroke-dashoffset="${offset}" stroke-linecap="round"/>
+  </svg>`;
+}
+
+/* ===================== 6. TOAST + CONFETTI ===================== */
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2800);
+}
+
+function celebrate() {
+  const colors = ['#10B981','#3B82F6','#8B5CF6','#F59E0B','#F43F5E'];
+  if (typeof confetti !== 'function') return;
+  confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 }, colors });
+  setTimeout(() => confetti({ particleCount: 60, angle: 60, spread: 55, origin: { x: 0 }, colors }), 280);
+  setTimeout(() => confetti({ particleCount: 60, angle: 120, spread: 55, origin: { x: 1 }, colors }), 460);
+}
+
+/* ===================== 7. ICONS ===================== */
+const ICONS = {
+  grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>',
+  menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>',
+  download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+  upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
+  printer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+  edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+};
+
+/* ===================== 8. RENDER FUNCTIONS ===================== */
+function renderSidebar() {
+  const goals = STATE.goals;
+  let goalNav = '';
+  if (goals.length) {
+    goalNav = `<div class="nav-label">MY GOALS</div>` + goals.map(g => {
+      const active = STATE.view === 'detail' && STATE.activeGoalId === g.id;
+      return `<button class="nav-item ${active ? 'active' : ''}" data-action="open-goal" data-gid="${g.id}">
+        <span class="nav-dot" style="background:${g.color}"></span>
+        <span class="nav-name">${esc(g.name)}</span>
+        <span class="nav-pct">${goalProgress(g)}%</span>
+      </button>`;
+    }).join('');
+  }
+
+  const currGroups = [
+    { label: 'Major Global',         codes: ['USD','EUR','GBP','JPY','CHF','CAD','AUD','NZD'] },
+    { label: 'Asia Pacific',         codes: ['CNY','HKD','SGD','KRW','INR','MYR','IDR','THB','PHP','BDT','PKR','LKR'] },
+    { label: 'Middle East & Africa', codes: ['AED','SAR','QAR','KWD','BHD','TRY','EGP','NGN','ZAR'] },
+    { label: 'Americas',             codes: ['MXN','BRL'] },
+  ];
+
+  const currOptions = currGroups.map(group => {
+    const opts = group.codes.map(code => {
+      const c = CURRENCIES.find(x => x.code === code);
+      if (!c) return '';
+      return `<option value="${c.code}" ${c.code === STATE.currency ? 'selected' : ''}>${c.code} — ${c.name}</option>`;
+    }).join('');
+    return `<optgroup label="${group.label}">${opts}</optgroup>`;
+  }).join('');
+
+  const isDark = STATE.theme === 'dark';
+
+  return `<aside class="sidebar">
+    <div class="logo-sec">
+      <div class="logo-row">
+        <div class="logo-icon">S</div>
+        <div>
+          <div class="logo-name">Savvy</div>
+          <div class="logo-sub">Savings Planner</div>
+        </div>
+      </div>
+    </div>
+    <nav class="nav-sec">
+      <div class="nav-label">OVERVIEW</div>
+      <button class="nav-item ${STATE.view === 'dashboard' ? 'active' : ''}" data-action="go-dashboard">
+        ${ICONS.grid}<span class="nav-name">Dashboard</span>
+      </button>
+      ${goalNav}
+    </nav>
+    <div class="foot-sec">
+      <div class="foot-label">Currency</div>
+      <select id="currency-select" data-role="currency">${currOptions}</select>
+      <button class="foot-btn" data-action="toggle-theme">
+        ${isDark ? ICONS.sun : ICONS.moon}<span>${isDark ? 'Light mode' : 'Dark mode'}</span>
+      </button>
+      <button class="foot-btn" data-action="export">${ICONS.download}<span>Export data</span></button>
+      <label class="foot-btn" style="cursor:pointer">
+        ${ICONS.upload}<span>Import data</span>
+        <input type="file" accept=".json" id="import-input" style="display:none">
+      </label>
+      <button class="foot-btn" data-action="print">${ICONS.printer}<span>Print / Save PDF</span></button>
+      <button class="foot-btn" data-action="reset-data" style="color:var(--danger)">
+        ${ICONS.trash}<span>Reset all data</span>
+      </button>
+      <button class="foot-btn" data-action="load-demo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="16"/>
+          <line x1="8" y1="12" x2="16" y2="12"/>
+        </svg>
+        <span>Load demo data</span>
+      </button>
+    </div>
+  </aside>`;
+}
+
+function renderDashboard() {
+  const goals = STATE.goals;
+  const today = new Date().toLocaleDateString('en', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  const q = getQuote();
+
+  let statsRow = '';
+  if (goals.length) {
+    const totalSaved = goals.reduce((s, g) => s + goalSaved(g), 0);
+    const totalTarget = goals.reduce((s, g) => s + g.targetAmount, 0);
+    const overallPct = totalTarget > 0 ? Math.min(100, Math.round((totalSaved / totalTarget) * 100)) : 0;
+    const completed = goals.filter(g => isComplete(g)).length;
+    const active = goals.length - completed;
+    statsRow = `<div class="stats-row">
+      <div class="card stat-card">
+        <div class="stat-label">Total Saved</div>
+        <div class="stat-value">${formatCurrency(totalSaved)}</div>
+        <div class="stat-sub">across all goals</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-label">Total Target</div>
+        <div class="stat-value">${formatCurrency(totalTarget)}</div>
+        <div class="stat-sub">combined targets</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-label">Overall Progress</div>
+        <div class="stat-value">${overallPct}%</div>
+        <div class="mini-bar"><div class="mini-bar-fill" style="width:${overallPct}%"></div></div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-label">Goals</div>
+        <div class="stat-value">${goals.length}</div>
+        <div class="stat-sub">${active} active · ${completed} completed</div>
+      </div>
+    </div>`;
+  }
+
+  let body;
+  if (!goals.length) {
+    body = `<div class="empty-state">
+      <div class="empty-emoji">💰</div>
+      <div class="empty-title">Welcome to Savvy</div>
+      <div class="empty-desc">
+        Track your savings goals, visualize your progress,<br>
+        and reach your financial targets — all in one place.
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:12px">
+        <button class="btn btn-primary" data-action="new-goal">
+          ${ICONS.plus} Create your first goal
+        </button>
+        <button class="btn btn-ghost" data-action="load-demo">
+          ✦ Load demo data
+        </button>
+      </div>
+      <div style="font-size:12px;color:var(--text3);max-width:280px;text-align:center;line-height:1.7">
+        Not sure where to start? Load demo data to<br>
+        explore the app with sample goals.
+      </div>
+    </div>`;
+  } else {
+    const cards = goals.map(g => renderGoalCard(g)).join('');
+    const addCard = `<div class="add-goal-card" data-action="new-goal">
+      <div class="add-goal-plus">+</div>
+      <div class="add-goal-title">Add new goal</div>
+      <div class="add-goal-sub">Set a target, track progress</div>
+    </div>`;
+    body = `<div class="section-header">Your savings goals</div>
+      <div class="goals-grid">${cards}${addCard}</div>`;
+  }
+
+  return `<div class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" data-action="toggle-sidebar" aria-label="Menu">${ICONS.menu}</button>
+        <div>
+          <div class="topbar-title">Dashboard</div>
+          <div class="topbar-sub">${today}</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-primary" data-action="new-goal">${ICONS.plus} <span class="btn-label">New Goal</span></button>
+      </div>
+    </div>
+    <div class="content">
+      ${goals.length ? `<div class="quote-bar">
+        <span class="quote-glyph">✦</span>
+        <div>
+          <div class="quote-text">${esc(q.t)}</div>
+          <div class="quote-author">— ${esc(q.a)}</div>
+        </div>
+      </div>` : ''}
+      ${statsRow}
+      ${body}
+    </div>`;
+}
+
+function renderGoalCard(goal) {
+  const pct = goalProgress(goal);
+  const saved = goalSaved(goal);
+  const days = daysLeft(goal.targetDate);
+  const lastDep = goal.deposits.length
+    ? [...goal.deposits].sort((a,b) => new Date(b.date) - new Date(a.date))[0]
+    : null;
+  let badge;
+  if (pct >= 100) {
+    badge = `<span class="badge badge-reached">🎉 Reached!</span>`;
+  } else if (days > 0) {
+    badge = `<span class="badge badge-days">${days}d left</span>`;
+  } else {
+    badge = `<span class="badge badge-overdue">Overdue</span>`;
+  }
+
+  return `<div class="card goal-card" data-action="open-goal" data-gid="${goal.id}">
+    <div class="goal-card-top">
+      <span class="goal-emoji">${goal.emoji}</span>
+      ${progressRing(pct, goal.color, 52, 5)}
+    </div>
+    <div class="goal-name">${esc(goal.name)}</div>
+    <div class="goal-amount-row">
+      <span class="goal-saved">${formatCurrency(saved)}</span>
+      <span class="goal-target">of ${formatCurrency(goal.targetAmount)}</span>
+    </div>
+    <div class="goal-bar"><div class="goal-bar-fill" style="width:${pct}%;background:${goal.color}"></div></div>
+    <div class="goal-bottom">
+      <span class="goal-bottom-pct">${pct}% complete</span>
+      ${badge}
+    </div>
+    <div style="margin-top:8px;font-size:11px;color:var(--text3);border-top:1px solid var(--border);padding-top:8px">
+      ${lastDep
+        ? `Last deposit: ${formatDate(lastDep.date)}`
+        : `<span>No deposits yet</span>`
+      }
+    </div>
+  </div>`;
+}
+
+function renderDetail(goalId) {
+  const goal = STATE.goals.find(g => g.id === goalId);
+  if (!goal) { STATE.view = 'dashboard'; return renderDashboard(); }
+
+  const pct = goalProgress(goal);
+  const saved = goalSaved(goal);
+  const complete = isComplete(goal);
+  const days = daysLeft(goal.targetDate);
+
+  const header = `<div class="detail-header">
+    <div class="detail-emoji-box" style="background:${goal.color}26">${goal.emoji}</div>
+    <div>
+      <div class="detail-title">${esc(goal.name)}</div>
+      <div class="detail-sub">Target ${formatDate(goal.targetDate)} · ${goal.deposits.length} deposit${goal.deposits.length === 1 ? '' : 's'}</div>
+    </div>
+  </div>`;
+
+  const ringCard = `<div class="card ring-card">
+    <div class="ring-wrap">
+      ${progressRing(pct, goal.color, 140, 11)}
+      <div class="ring-center">
+        <div class="ring-pct">${pct}%</div>
+        <div class="ring-pct-label">saved</div>
+      </div>
+    </div>
+    <div class="ring-amount">
+      <div class="ring-amount-val">${formatCurrency(saved)}</div>
+      <div class="ring-amount-target">of ${formatCurrency(goal.targetAmount)}</div>
+    </div>
+    ${complete ? (() => {
+      const targetDt = new Date(goal.targetDate);
+      const today = new Date(); today.setHours(0,0,0,0);
+      const diffDays = Math.round((targetDt - today) / 86400000);
+      const overSaved = formatCurrency(goalSaved(goal) - goal.targetAmount);
+      let msg = '';
+      if (diffDays > 0) {
+        msg = `<div style="font-size:12px;color:var(--accent);margin-top:4px">${diffDays} days ahead of schedule!</div>`;
+      } else if (diffDays < 0) {
+        msg = `<div style="font-size:12px;color:var(--text3);margin-top:4px">Completed ${Math.abs(diffDays)} days after deadline</div>`;
+      }
+      const extra = goalSaved(goal) - goal.targetAmount;
+      const extraMsg = extra > 0
+        ? `<div style="font-size:12px;color:var(--text3);margin-top:2px">${overSaved} over target 💪</div>`
+        : '';
+      return `<div class="ring-achieved" style="text-align:center">
+        🎉 Goal achieved!
+        ${msg}${extraMsg}
+      </div>`;
+    })() : ''}
+  </div>`;
+
+  const dueSub = days > 0 ? `${days} days left` : 'Past due';
+  const statsGrid = `<div class="card stats-detail">
+    <div>
+      <div class="stat-block-label">Remaining</div>
+      <div class="stat-block-val">${formatCurrency(goalRemaining(goal))}</div>
+      <div class="stat-block-sub">left to save</div>
+    </div>
+    <div>
+      <div class="stat-block-label">Target Date</div>
+      <div class="stat-block-val">${formatDate(goal.targetDate)}</div>
+      <div class="stat-block-sub">${dueSub}</div>
+    </div>
+    <div>
+      <div class="stat-block-label">Total Deposits</div>
+      <div class="stat-block-val">${goal.deposits.length}</div>
+      <div class="stat-block-sub">contributions</div>
+    </div>
+    <div>
+      <div class="stat-block-label">Average Deposit</div>
+      <div class="stat-block-val">${formatCurrency(avgDeposit(goal))}</div>
+      <div class="stat-block-sub">per contribution</div>
+    </div>
+  </div>`;
+
+  let smartBox = '';
+  if (!complete) {
+    const overdue = daysLeft(goal.targetDate) <= 0;
+    if (overdue) {
+      smartBox = `<div class="smart-box" style="background:var(--danger-lt);border-color:rgba(220,38,38,0.25)">
+        <div>
+          <div class="smart-label" style="color:var(--danger)">Deadline Passed</div>
+          <div class="smart-val smart-val-sm" style="color:var(--danger)">Overdue</div>
+          <div class="smart-sub">Target date has passed</div>
+        </div>
+        <div>
+          <div class="smart-label" style="color:var(--danger)">Still Needed</div>
+          <div class="smart-val">${formatCurrency(goalRemaining(goal))}</div>
+          <div class="smart-sub">to reach your goal</div>
+        </div>
+        <div>
+          <div class="smart-label" style="color:var(--danger)">At Current Pace</div>
+          <div class="smart-val smart-val-sm">${esc(projectedDate(goal))}</div>
+          <div class="smart-sub">estimated finish</div>
+        </div>
+      </div>`;
+    } else {
+      smartBox = `<div class="smart-box">
+        <div>
+          <div class="smart-label">Monthly Needed</div>
+          <div class="smart-val">${formatCurrency(monthlyNeeded(goal))}</div>
+          <div class="smart-sub">to hit deadline</div>
+        </div>
+        <div>
+          <div class="smart-label">Weekly Needed</div>
+          <div class="smart-val">${formatCurrency(weeklyNeeded(goal))}</div>
+          <div class="smart-sub">to stay on track</div>
+        </div>
+        <div>
+          <div class="smart-label">Projected Finish</div>
+          <div class="smart-val smart-val-sm">${esc(projectedDate(goal))}</div>
+          <div class="smart-sub">at current pace</div>
+        </div>
+      </div>`;
+    }
+  }
+
+  const milestones = [25, 50, 75, 100].map(m => {
+    const on = pct >= m;
+    return `<span class="milestone ${on ? 'milestone-on' : 'milestone-off'}">${on ? '✓ ' : ''}${m}%</span>`;
+  }).join('');
+  const milestoneRow = `<div class="milestones">${milestones}</div>`;
+
+  let chartCard = '';
+  if (goal.deposits.length > 0) {
+    chartCard = `<div class="card chart-card">
+      <div class="chart-title">Savings progress over time</div>
+      <div class="chart-wrap"><canvas id="savings-chart" height="160"></canvas></div>
+    </div>`;
+  }
+
+  const totalDep = goal.deposits.reduce((s, d) => s + (Number(d.amount) || 0), 0);
+  let historyBody;
+  if (!goal.deposits.length) {
+    historyBody = `<div class="history-empty">No deposits yet — add your first one.</div>`;
+  } else {
+    const sorted = [...goal.deposits].sort((a, b) => new Date(b.date) - new Date(a.date));
+    historyBody = sorted.map(d => `<div class="dep-row">
+      <div>
+        <div class="dep-note">${esc(d.note || 'Deposit')}</div>
+        <div class="dep-date">${formatDate(d.date)}</div>
+      </div>
+      <div class="dep-amount">+${formatCurrency(d.amount)}</div>
+      <div class="dep-actions">
+        <button class="icon-btn" data-action="edit-deposit" data-gid="${goal.id}" data-did="${d.id}" title="Edit" aria-label="Edit deposit">${ICONS.edit}</button>
+        <button class="icon-btn icon-btn-del" data-action="delete-deposit" data-gid="${goal.id}" data-did="${d.id}" title="Delete" aria-label="Delete deposit">${ICONS.trash}</button>
+      </div>
+    </div>`).join('');
+  }
+  const historyCard = `<div class="card history-card">
+    <div class="history-head">
+      <div class="history-head-title">Deposit history</div>
+      <div class="history-head-sub">${goal.deposits.length} entr${goal.deposits.length === 1 ? 'y' : 'ies'} · Total ${formatCurrency(totalDep)}</div>
+    </div>
+    ${historyBody}
+  </div>`;
+
+  const dangerZone = `<div class="danger-zone">
+    <button class="btn btn-danger btn-sm" data-action="delete-goal" data-gid="${goal.id}" aria-label="Delete this goal permanently">${ICONS.trash} Delete this goal</button>
+  </div>`;
+
+  return `<div class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" data-action="toggle-sidebar" aria-label="Menu">${ICONS.menu}</button>
+        <button class="btn btn-ghost btn-sm" data-action="go-dashboard">${ICONS.back} Back</button>
+        <div class="topbar-title">${esc(goal.name)}</div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-ghost" data-action="edit-goal" data-gid="${goal.id}">${ICONS.edit} <span class="btn-label">Edit Goal</span></button>
+        <button class="btn btn-primary" data-action="add-deposit" data-gid="${goal.id}">${ICONS.plus} <span class="btn-label">Add Deposit</span></button>
+      </div>
+    </div>
+    <div class="content">
+      ${header}
+      <div class="detail-grid">${ringCard}${statsGrid}</div>
+      ${smartBox}
+      ${milestoneRow}
+      ${chartCard}
+      ${historyCard}
+      ${dangerZone}
+    </div>`;
+}
+
+function renderModal() {
+  const root = document.getElementById('modal-root');
+  if (!STATE.modal) { root.innerHTML = ''; return; }
+
+  const m = STATE.modal;
+  let inner = '';
+
+  if (m.type === 'goal') {
+    const g = m.data || {};
+    const editing = !!g.id;
+    const emojiSel = g.emoji || GOAL_EMOJIS[0];
+    const colorSel = g.color || GOAL_COLORS[0];
+    const emojiOpts = GOAL_EMOJIS.map(e =>
+      `<div class="emoji-opt ${e === emojiSel ? 'sel' : ''}" data-action="pick-emoji" data-emoji="${e}">${e}</div>`
+    ).join('');
+    const colorOpts = GOAL_COLORS.map(c =>
+      `<div class="color-opt ${c === colorSel ? 'sel' : ''}" data-action="pick-color" data-color="${c}" style="background:${c}"></div>`
+    ).join('');
+
+    inner = `<div class="modal-title">${editing ? 'Edit goal' : 'New savings goal'}</div>
+      <input type="hidden" id="f-id" value="${editing ? g.id : ''}">
+      <input type="hidden" id="f-emoji" value="${emojiSel}">
+      <input type="hidden" id="f-color" value="${colorSel}">
+      <div class="form-group">
+        <label class="form-label">Goal name</label>
+        <input type="text" id="f-name" placeholder="e.g. Emergency Fund" value="${esc(g.name || '')}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Pick an emoji</label>
+        <div class="emoji-picker">${emojiOpts}</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Goal color</label>
+        <div class="color-picker">${colorOpts}</div>
+      </div>
+      <div class="form-group form-row">
+        <div>
+          <label class="form-label">Target amount</label>
+          <input type="number" id="f-target" placeholder="10000" min="1" value="${g.targetAmount != null ? g.targetAmount : ''}">
+        </div>
+        <div>
+          <label class="form-label">Starting balance</label>
+          <input type="number" id="f-start-amt" placeholder="0" min="0" value="${g.startAmount != null ? g.startAmount : 0}">
+        </div>
+      </div>
+      <div class="form-group form-row">
+        <div>
+          <label class="form-label">Start date</label>
+          <input type="date" id="f-start-date" value="${g.startDate || todayISO()}">
+        </div>
+        <div>
+          <label class="form-label">Target date</label>
+          <input type="date" id="f-target-date" value="${g.targetDate || ''}">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-action="close-modal">Cancel</button>
+        <button class="btn btn-primary" data-action="save-goal">${editing ? 'Save changes' : 'Create goal'}</button>
+      </div>`;
+  }
+  else if (m.type === 'deposit') {
+    const d = m.data || {};
+    const editing = !!d.depositId;
+    inner = `<div class="modal-title">${editing ? 'Edit deposit' : 'Add deposit'}</div>
+      <input type="hidden" id="f-gid" value="${d.gid}">
+      <input type="hidden" id="f-did" value="${editing ? d.depositId : ''}">
+      <div class="form-group">
+        <label class="form-label">Amount (${STATE.currency})</label>
+        <input type="number" id="f-amount" placeholder="500" min="0.01" step="0.01" value="${d.amount != null ? d.amount : ''}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Note <span style="font-weight:400;color:var(--text3);font-size:11.5px">(optional)</span></label>
+        <input type="text" id="f-note" placeholder="e.g. Monthly savings" value="${esc(d.note || '')}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Date</label>
+        <input type="date" id="f-date" value="${d.date || todayISO()}">
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-action="close-modal">Cancel</button>
+        <button class="btn btn-primary" data-action="save-deposit">${editing ? 'Save changes' : 'Add deposit'}</button>
+      </div>`;
+  }
+  else if (m.type === 'confirm') {
+    const d = m.data;
+    let bodyText, title;
+    if (d.kind === 'goal') {
+      const goal = STATE.goals.find(g => g.id === d.gid);
+      title = 'Delete goal?';
+      bodyText = `'${esc(goal ? goal.name : '')}' and all its deposits will be permanently deleted.`;
+    } else if (d.kind === 'reset') {
+      title = 'Reset all data?';
+      bodyText = 'This will permanently delete all your goals and deposits and cannot be undone.';
+    } else if (d.kind === 'load-demo') {
+      title = 'Load demo data?';
+      bodyText = 'This will add 3 sample goals with deposits so you can explore all features. You can delete them anytime.';
+    } else {
+      title = 'Delete deposit?';
+      bodyText = 'This deposit entry will be permanently removed.';
+    }
+    inner = `<div class="modal-title">${title}</div>
+      <div class="modal-body-text">${bodyText}</div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-action="close-modal">Cancel</button>
+        <button class="btn btn-danger" data-action="confirm-delete">Delete</button>
+      </div>`;
+  }
+
+  root.innerHTML = `<div class="modal-overlay" data-role="overlay"><div class="modal-panel" data-role="panel">${inner}</div></div>`;
+
+  const firstInput = root.querySelector('input[type="text"], input[type="number"]');
+  if (firstInput) setTimeout(() => firstInput.focus(), 30);
+
+  // Allow Enter key to submit modal forms
+  const panel = root.querySelector('.modal-panel');
+  if (panel) {
+    panel.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') {
+        e.preventDefault();
+        const saveBtn = panel.querySelector('.btn-primary');
+        if (saveBtn) saveBtn.click();
+      }
+    });
+  }
+}
+
+function render() {
+  const app = document.getElementById('app');
+  let main;
+  if (STATE.view === 'detail' && STATE.activeGoalId) {
+    main = renderDetail(STATE.activeGoalId);
+  } else {
+    STATE.view = 'dashboard';
+    main = renderDashboard();
+  }
+  app.innerHTML = renderSidebar() +
+    `<div class="sidebar-backdrop" data-action="close-sidebar"></div>` +
+    `<main class="main">${main}</main>`;
+  renderModal();
+
+  if (STATE.view === 'detail' && STATE.activeGoalId) {
+    const goal = STATE.goals.find(g => g.id === STATE.activeGoalId);
+    if (goal && goal.deposits.length > 0) {
+      setTimeout(() => drawChart(STATE.activeGoalId), 0);
+    }
+  }
+
+  const pd = document.getElementById('print-date');
+  if (pd) pd.textContent = 'Printed on ' + new Date().toLocaleDateString('en', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+}
+
+/* ===================== 9. CHART ===================== */
+let chartInstance = null;
+function drawChart(goalId) {
+  const goal = STATE.goals.find(g => g.id === goalId);
+  const canvas = document.getElementById('savings-chart');
+  if (!goal || !canvas || typeof Chart === 'undefined') return;
+
+  if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+
+  const sorted = [...goal.deposits].sort((a, b) => new Date(a.date) - new Date(b.date));
+  const labels = [];
+  const data = [];
+  let running = 0;
+
+  if ((Number(goal.startAmount) || 0) > 0 && goal.startDate) {
+    running = Number(goal.startAmount);
+    labels.push(formatDate(goal.startDate));
+    data.push(running);
+  }
+  sorted.forEach(d => {
+    running += Number(d.amount) || 0;
+    labels.push(formatDate(d.date));
+    data.push(running);
+  });
+
+  const isDark = STATE.theme === 'dark';
+  const gridColor = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)';
+  const tickColor = isDark ? '#78716C' : '#A8A29E';
+
+  chartInstance = new Chart(canvas.getContext('2d'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        data,
+        borderColor: goal.color,
+        backgroundColor: goal.color + '18',
+        fill: true,
+        tension: 0.4,
+        pointBackgroundColor: goal.color,
+        pointRadius: 4,
+        pointHoverRadius: 6,
+        borderWidth: 2.5,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => formatCurrency(ctx.parsed.y)
+          }
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          grid: { color: gridColor },
+          ticks: {
+            color: tickColor,
+            font: { family: 'Inter', size: 11 },
+            callback: v => formatCurrency(v)
+          }
+        },
+        x: {
+          grid: { display: false },
+          ticks: {
+            color: tickColor,
+            font: { family: 'Inter', size: 11 }
+          }
+        }
+      }
+    }
+  });
+}
+
+/* ===================== 10. ACTION HANDLER ===================== */
+function handleAction(action, el) {
+  const gid = el.dataset.gid;
+  const did = el.dataset.did;
+
+  switch (action) {
+    case 'toggle-sidebar':
+      document.body.classList.toggle('sidebar-open');
+      break;
+
+    case 'close-sidebar':
+      document.body.classList.remove('sidebar-open');
+      break;
+
+    case 'go-dashboard':
+      STATE.view = 'dashboard';
+      STATE.activeGoalId = null;
+      document.body.classList.remove('sidebar-open');
+      render();
+      break;
+
+    case 'open-goal':
+      STATE.view = 'detail';
+      STATE.activeGoalId = gid;
+      document.body.classList.remove('sidebar-open');
+      render();
+      break;
+
+    case 'toggle-theme':
+      STATE.theme = STATE.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', STATE.theme);
+      saveState();
+      render();
+      break;
+
+    case 'new-goal':
+      STATE.modal = { type: 'goal', data: {} };
+      renderModal();
+      break;
+
+    case 'edit-goal': {
+      const goal = STATE.goals.find(g => g.id === gid);
+      if (goal) { STATE.modal = { type: 'goal', data: { ...goal } }; renderModal(); }
+      break;
+    }
+
+    case 'pick-emoji': {
+      document.querySelectorAll('.emoji-opt').forEach(o => o.classList.remove('sel'));
+      el.classList.add('sel');
+      document.getElementById('f-emoji').value = el.dataset.emoji;
+      break;
+    }
+
+    case 'pick-color': {
+      document.querySelectorAll('.color-opt').forEach(o => o.classList.remove('sel'));
+      el.classList.add('sel');
+      document.getElementById('f-color').value = el.dataset.color;
+      break;
+    }
+
+    case 'save-goal':
+      saveGoal();
+      break;
+
+    case 'add-deposit':
+      STATE.modal = { type: 'deposit', data: { gid } };
+      renderModal();
+      break;
+
+    case 'edit-deposit': {
+      const goal = STATE.goals.find(g => g.id === gid);
+      const dep = goal && goal.deposits.find(d => d.id === did);
+      if (dep) {
+        STATE.modal = { type: 'deposit', data: { gid, depositId: did, amount: dep.amount, note: dep.note, date: dep.date } };
+        renderModal();
+      }
+      break;
+    }
+
+    case 'save-deposit':
+      saveDeposit();
+      break;
+
+    case 'delete-deposit':
+      STATE.modal = { type: 'confirm', data: { kind: 'deposit', gid, did } };
+      renderModal();
+      break;
+
+    case 'delete-goal':
+      STATE.modal = { type: 'confirm', data: { kind: 'goal', gid } };
+      renderModal();
+      break;
+
+    case 'confirm-delete':
+      confirmDelete();
+      break;
+
+    case 'close-modal':
+      STATE.modal = null;
+      renderModal();
+      break;
+
+    case 'export':
+      exportData();
+      break;
+
+    case 'print':
+      window.print();
+      break;
+
+    case 'reset-data':
+      STATE.modal = {
+        type: 'confirm',
+        data: { kind: 'reset', gid: null, did: null }
+      };
+      renderModal();
+      break;
+
+    case 'load-demo':
+      STATE.modal = {
+        type: 'confirm',
+        data: { kind: 'load-demo', gid: null, did: null }
+      };
+      renderModal();
+      break;
+  }
+}
+
+function saveGoal() {
+  const id = document.getElementById('f-id').value;
+  const name = document.getElementById('f-name').value.trim();
+  const emoji = document.getElementById('f-emoji').value;
+  const color = document.getElementById('f-color').value;
+  const targetAmount = parseFloat(document.getElementById('f-target').value);
+  const startAmount = parseFloat(document.getElementById('f-start-amt').value) || 0;
+  const startDate = document.getElementById('f-start-date').value || todayISO();
+  const targetDate = document.getElementById('f-target-date').value;
+
+  if (!name) { showToast('Please enter a goal name'); return; }
+  if (!targetAmount || targetAmount <= 0) { showToast('Please enter a valid target amount'); return; }
+  if (!targetDate) { showToast('Please select a target date'); return; }
+
+  if (startAmount >= targetAmount) {
+    showToast('Starting balance must be less than the target amount');
+    return;
+  }
+
+  if (startDate && targetDate && startDate >= targetDate) {
+    showToast('Start date must be before the target date');
+    return;
+  }
+
+  if (id) {
+    const goal = STATE.goals.find(g => g.id === id);
+    if (goal) {
+      goal.name = name; goal.emoji = emoji; goal.color = color;
+      goal.targetAmount = targetAmount; goal.startAmount = startAmount;
+      goal.startDate = startDate; goal.targetDate = targetDate;
+    }
+    STATE.modal = null;
+    saveState();
+    render();
+    showToast('Goal updated!');
+  } else {
+    const goal = {
+      id: uid(), name, emoji, color, targetAmount, startAmount,
+      startDate, targetDate, deposits: []
+    };
+    STATE.goals.push(goal);
+    STATE.modal = null;
+    saveState();
+    render();
+    showToast('Goal created! 🎯');
+  }
+}
+
+function saveDeposit() {
+  const gid = document.getElementById('f-gid').value;
+  const did = document.getElementById('f-did').value;
+  const amount = parseFloat(document.getElementById('f-amount').value);
+  const note = document.getElementById('f-note').value.trim();
+  const date = document.getElementById('f-date').value || todayISO();
+
+  if (!amount || amount <= 0) { showToast('Please enter a valid amount'); return; }
+
+  const today = todayISO();
+  if (date > today) {
+    showToast('Deposit date cannot be in the future');
+    return;
+  }
+
+  const goal = STATE.goals.find(g => g.id === gid);
+  if (!goal) { STATE.modal = null; renderModal(); return; }
+
+  if (did) {
+    const dep = goal.deposits.find(d => d.id === did);
+    if (dep) { dep.amount = amount; dep.note = note; dep.date = date; }
+    STATE.modal = null;
+    saveState();
+    render();
+    showToast('Deposit updated!');
+  } else {
+    const wasComplete = isComplete(goal);
+    goal.deposits.push({ id: uid(), amount, note, date });
+    const nowComplete = isComplete(goal);
+    STATE.modal = null;
+    saveState();
+    render();
+    if (!wasComplete && nowComplete) {
+      celebrate();
+      showToast('🎉 Goal reached! Congratulations!');
+    } else {
+      showToast('Deposit added!');
+    }
+  }
+}
+
+function confirmDelete() {
+  const d = STATE.modal.data;
+  if (d.kind === 'goal') {
+    STATE.goals = STATE.goals.filter(g => g.id !== d.gid);
+    if (STATE.activeGoalId === d.gid) {
+      STATE.view = 'dashboard';
+      STATE.activeGoalId = null;
+    }
+    STATE.modal = null;
+    saveState();
+    render();
+    showToast('Goal deleted');
+  } else if (d.kind === 'reset') {
+    STATE.goals = [];
+    STATE.view = 'dashboard';
+    STATE.activeGoalId = null;
+    STATE.modal = null;
+    saveState();
+    render();
+    showToast('All data has been reset');
+  } else if (d.kind === 'load-demo') {
+    STATE.goals = sampleData();
+    STATE.view = 'dashboard';
+    STATE.activeGoalId = null;
+    STATE.modal = null;
+    saveState();
+    render();
+    showToast('Demo data loaded! Explore the app freely.');
+  } else {
+    const goal = STATE.goals.find(g => g.id === d.gid);
+    if (goal) goal.deposits = goal.deposits.filter(x => x.id !== d.did);
+    STATE.modal = null;
+    saveState();
+    render();
+    showToast('Deposit deleted');
+  }
+}
+
+function exportData() {
+  const obj = { goals: STATE.goals, currency: STATE.currency };
+  const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'savvy-backup.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 100);
+  showToast('Data exported successfully!');
+}
+
+function importData(file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (!parsed || !Array.isArray(parsed.goals)) {
+        showToast('Invalid file — please use a Savvy backup JSON');
+        return;
+      }
+      STATE.goals = parsed.goals;
+      STATE.currency = parsed.currency || STATE.currency;
+      STATE.view = 'dashboard';
+      STATE.activeGoalId = null;
+      saveState();
+      render();
+      showToast('Data imported successfully!');
+    } catch (err) {
+      showToast('Invalid file — please use a Savvy backup JSON');
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ===================== 11. EVENT LISTENERS ===================== */
+document.addEventListener('click', e => {
+  const overlay = e.target.closest('[data-role="overlay"]');
+  if (overlay && e.target === overlay) {
+    STATE.modal = null;
+    renderModal();
+    return;
+  }
+  const el = e.target.closest('[data-action]');
+  if (el) handleAction(el.dataset.action, el);
+});
+
+document.addEventListener('change', e => {
+  if (e.target.dataset.role === 'currency') {
+    STATE.currency = e.target.value;
+    saveState();
+    render();
+    return;
+  }
+  if (e.target.id === 'import-input') {
+    const file = e.target.files && e.target.files[0];
+    if (file) importData(file);
+    e.target.value = '';
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && STATE.modal) {
+    STATE.modal = null;
+    renderModal();
+  }
+});
+
+/* ===================== INIT ===================== */
+loadState();
+render();
+</script>
+
+<script>
+  // Register service worker
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(reg => {
+          console.log('SW registered:', reg.scope);
+
+          // Check for updates every 60 seconds
+          setInterval(() => reg.update(), 60000);
+
+          // Listen for new SW waiting to activate
+          reg.addEventListener('updatefound', () => {
+            const newSW = reg.installing;
+            newSW.addEventListener('statechange', () => {
+              if (newSW.state === 'installed' && navigator.serviceWorker.controller) {
+                showToast('Update available — refresh to get the latest version');
+              }
+            });
+          });
+        })
+        .catch(err => console.log('SW registration failed:', err));
+    });
+  }
+
+  // PWA Install prompt
+  let deferredInstallPrompt = null;
+
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    setTimeout(() => showInstallBanner(), 3000);
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    hideInstallBanner();
+    showToast('Savvy installed successfully! 🎉');
+  });
+
+  function showInstallBanner() {
+    if (!deferredInstallPrompt) return;
+    const banner = document.getElementById('install-banner');
+    if (banner) banner.style.display = 'flex';
+  }
+
+  function hideInstallBanner() {
+    const banner = document.getElementById('install-banner');
+    if (banner) banner.style.display = 'none';
+  }
+
+  window.triggerInstall = async function() {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    if (outcome === 'accepted') {
+      deferredInstallPrompt = null;
+      hideInstallBanner();
+    }
+  };
+</script>
+</body>
+</html>
